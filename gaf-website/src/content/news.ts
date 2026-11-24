@@ -37,6 +37,36 @@ export const newsContent = {
   empty: 'There are no updates to show yet. New items will appear here as they are published.',
   items: [
     {
+      publishedOn: '2026-11-23',
+      title: 'Fellow Readers Continues Weekly: Silent Reading Night on November 21',
+      text: `On Saturday, November 21, Fellow Readers gathered again for a virtual Silent Reading Night organized by Golden Archive Foundation.`,
+      image: {
+        src: '/assets/news/fellow-readers-november-21.jpg',
+        alt: 'Participants in the Fellow Readers Silent Reading Night hold up their books during the online gathering, beside the Golden Archive Foundation logo.',
+      },
+      blocks: [
+        {
+          text: `On Saturday, November 21, Fellow Readers gathered again for a virtual Silent Reading Night organized by Golden Archive Foundation. Readers joined from their own homes, each with a book of their choosing, for a shared evening devoted to quiet reading.`,
+        },
+        {
+          text: `Following this gathering, Fellow Readers will now meet every Saturday evening. The format remains the same: participants bring their own books, read in company online, and enjoy a calm, welcoming space dedicated to reading—without assigned titles or required discussion.`,
+        },
+        {
+          text: `Registration for upcoming Silent Reading Nights is open on Eventbrite.`,
+        },
+        {
+          text: `View Event & Register on Eventbrite`,
+          strong: true,
+        },
+      ],
+      links: [
+        {
+          text: 'View Event & Register on Eventbrite',
+          href: 'https://www.eventbrite.com/e/fellow-readers-virtual-silent-reading-night-tickets-2005207484565',
+        },
+      ],
+    },
+    {
       publishedOn: '2026-11-13',
       title: 'Fellow Readers Gathered for an Evening of Silent Reading',
       text: `On November 12, Fellow Readers, an online silent reading gathering organized by Golden Archive Foundation, brought readers together for an evening dedicated to books and the simple pleasure of reading.`,
