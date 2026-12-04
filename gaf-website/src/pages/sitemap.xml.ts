@@ -1,7 +1,17 @@
 import type { APIRoute } from 'astro';
 import { articleHref, researchArticles } from '../content/researchArticles';
+import { absoluteUrl, site } from '../config/site';
 
-const BASE_URL = 'https://goldenarchivefoundation.org';
+const documentPaths = [
+  site.determinationLetterUrl,
+  site.irsSearchUrl,
+  site.formationDocumentUrl,
+  site.bylawsUrl,
+  site.conflictOfInterestPolicyUrl,
+  site.form990Url,
+  site.annualReportUrl,
+  site.financialStatementsUrl,
+];
 
 const paths = [
   '/',
@@ -29,14 +39,14 @@ const paths = [
   ...researchArticles
     .filter((article) => article.status === 'published' && (article.paragraphs?.length ?? 0) > 0)
     .map((article) => articleHref(article)),
+  ...documentPaths,
 ];
 
 export const GET: APIRoute = () => {
   const urls = paths
     .map(
       (path) => `  <url>
-    <loc>${BASE_URL}${path}</loc>
-    <changefreq>monthly</changefreq>
+    <loc>${absoluteUrl(path)}</loc>
   </url>`,
     )
     .join('\n');

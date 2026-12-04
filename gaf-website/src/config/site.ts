@@ -92,7 +92,7 @@ export type SiteConfig = {
 };
 
 export const site: SiteConfig = {
-  siteUrl: '',
+  siteUrl: 'https://goldenarchivefoundation.org',
   organizationName: 'Golden Archive Foundation',
   shortName: 'Golden Archive',
   legalStatus: '501(c)(3) tax-exempt organization',
