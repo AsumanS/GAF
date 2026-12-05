@@ -4,6 +4,15 @@ import { fileURLToPath } from 'node:url';
 
 export const ORIGIN = 'https://goldenarchivefoundation.org';
 export const LEGACY_PATH = '/projects/lost-stories';
+export const GOOGLE_VERIFICATION_FILE = 'google7b879815e1d2f851.html';
+export const GOOGLE_VERIFICATION_PATH = `/${GOOGLE_VERIFICATION_FILE}`;
+const GOOGLE_VERIFICATION_ROUTE = GOOGLE_VERIFICATION_PATH.replace(/\.html$/, '');
+const GOOGLE_VERIFICATION_CONTENT = `google-site-verification: ${GOOGLE_VERIFICATION_FILE}`;
+
+export function validGoogleVerification(content) {
+  // Accept the original Google payload with or without a single final newline.
+  return [GOOGLE_VERIFICATION_CONTENT, `${GOOGLE_VERIFICATION_CONTENT}\n`, `${GOOGLE_VERIFICATION_CONTENT}\r\n`].includes(content);
+}
 const ARTICLE_PATH = /^\/research\/articles\/[^/]+$/;
 const PAGE_TYPES = new Set(['WebPage', 'AboutPage', 'ContactPage', 'CollectionPage']);
 const XML_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
@@ -55,6 +64,10 @@ export function parseSitemap(xml, result, origin = ORIGIN) {
     }
     const url = decode(entry[1]);
     const path = canonicalPath(url, origin);
+    if (path === GOOGLE_VERIFICATION_PATH || path === GOOGLE_VERIFICATION_ROUTE) {
+      result.errors.push(`sitemap.xml: Google verification file must not be listed: ${url}`);
+      continue;
+    }
     if (!path || /\s/.test(url) || path === '/404' || path === LEGACY_PATH) {
       result.errors.push(`sitemap.xml: noncanonical or excluded URL ${url}`); continue;
     }
@@ -202,14 +215,30 @@ function routeForFile(file, dir) {
   const rel = relative(dir, file).split(sep).join('/');
   return rel === 'index.html' ? '/' : `/${rel.replace(/\/index\.html$/, '').replace(/\.html$/, '')}`;
 }
-export function validateBuild(dist, { sourcePages, sourceDocuments, origin = ORIGIN } = {}) {
+function checkGoogleVerification(dir, label, result) {
+  try {
+    const content = readFileSync(resolve(dir, GOOGLE_VERIFICATION_FILE), 'utf8');
+    requireThat(result, validGoogleVerification(content), `${label}/${GOOGLE_VERIFICATION_FILE}: invalid Google verification content`);
+    return content;
+  } catch (error) {
+    result.errors.push(`${label}/${GOOGLE_VERIFICATION_FILE}: missing/unreadable Google verification file (${error.code})`);
+    return undefined;
+  }
+}
+
+export function validateBuild(dist, { sourcePages, sourceDocuments, sourcePublic, origin = ORIGIN } = {}) {
   const result = report();
   const snapshots = new Map();
+  const sourceVerification = sourcePublic ? checkGoogleVerification(sourcePublic, 'public', result) : undefined;
   if (!existsSync(dist)) { result.errors.push(`Missing build directory: ${dist}. Run npm run build first.`); return { result, paths: [], snapshots }; }
   const read = (name) => {
     try { return readFileSync(resolve(dist, name), 'utf8'); }
     catch (error) { result.errors.push(`${name}: ${error.message}`); return ''; }
   };
+  const builtVerification = checkGoogleVerification(dist, 'dist', result);
+  if (sourceVerification !== undefined && builtVerification !== undefined) {
+    requireThat(result, sourceVerification === builtVerification, 'Google verification file differs between public and dist');
+  }
   const paths = parseSitemap(read('sitemap.xml'), result, origin);
   validateRobots(read('robots.txt'), result, origin);
   const htmlPaths = paths.filter((p) => !p.endsWith('.pdf'));
@@ -217,6 +246,8 @@ export function validateBuild(dist, { sourcePages, sourceDocuments, origin = ORI
   const assetExists = (p) => existsSync(resolve(dist, `.${p}`));
   const built = new Map();
   for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
+    // This exact root-level Google ownership file is not a content page.
+    if (file === resolve(dist, GOOGLE_VERIFICATION_FILE)) continue;
     const path = routeForFile(file, dist);
     if (built.has(path)) result.errors.push(`${path}: duplicate generated HTML routes`);
     built.set(path, file);
@@ -269,7 +300,7 @@ export function printReport(label, result) {
 }
 export const defaultDist = resolve(root, 'dist');
 export function validateProjectBuild(dist = defaultDist) {
-  return validateBuild(dist, { sourcePages: resolve(root, 'src/pages'), sourceDocuments: resolve(root, 'public/documents/transparency') });
+  return validateBuild(dist, { sourcePages: resolve(root, 'src/pages'), sourceDocuments: resolve(root, 'public/documents/transparency'), sourcePublic: resolve(root, 'public') });
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { result } = validateProjectBuild(process.argv[2] ? resolve(process.argv[2]) : defaultDist);

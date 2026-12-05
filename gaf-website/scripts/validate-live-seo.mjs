@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ORIGIN, LEGACY_PATH, defaultDist, inspectHtml, parseSitemap, printReport, report, validatePage, validateProjectBuild, validateRobots } from './validate-seo.mjs';
+import { ORIGIN, LEGACY_PATH, GOOGLE_VERIFICATION_PATH, validGoogleVerification, defaultDist, inspectHtml, parseSitemap, printReport, report, validatePage, validateProjectBuild, validateRobots } from './validate-seo.mjs';
 
 const PERMANENT = new Set([301, 308]);
 const REDIRECT = new Set([301, 302, 303, 307, 308]);
@@ -49,6 +49,16 @@ export async function validateLive({ expectedPaths, snapshots = new Map(), origi
     check(PERMANENT.has(r.status), `${from}: expected permanent HTTP redirect, got ${r.status}`);
     check(location === to && Boolean(r.headers.get('location')), `${from}: expected direct redirect to ${to}, got ${location || '(missing)'}`);
     // The canonical target is independently checked in the direct URL sweep.
+  }
+  // Ownership verification is not a content page: do not apply indexability or
+  // normal HTML metadata rules to the Google payload.
+  const verificationUrl = `${origin}${GOOGLE_VERIFICATION_PATH}`;
+  const verification = await request(verificationUrl);
+  if (verification) {
+    check(verification.status === 200, `${verificationUrl}: Google verification expected HTTP 200 without redirect, got ${verification.status}`);
+    if (verification.status === 200) {
+      check(validGoogleVerification(verification.text), `${verificationUrl}: invalid Google verification content`);
+    }
   }
   const sitemap = await direct(`${origin}/sitemap.xml`, /^(?:application|text)\/xml\b/i);
   if (sitemap) {

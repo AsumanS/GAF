@@ -3,10 +3,11 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { ORIGIN, inspectHtml, parseSitemap, report, validateBuild, validatePage, validateRobots } from '../scripts/validate-seo.mjs';
+import { ORIGIN, GOOGLE_VERIFICATION_FILE, GOOGLE_VERIFICATION_PATH, inspectHtml, parseSitemap, report, validateBuild, validatePage, validateRobots } from '../scripts/validate-seo.mjs';
 import { validateLive } from '../scripts/validate-live-seo.mjs';
 
 const origin = ORIGIN;
+const verificationContent = `google-site-verification: ${GOOGLE_VERIFICATION_FILE}`;
 const orgId = `${origin}/#organization`;
 const websiteId = `${origin}/#website`;
 const articlePath = '/research/articles/example';
@@ -36,6 +37,7 @@ function withBuild(callback) {
   const write = (name, text) => { const file = join(dir, name); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); };
   try {
     write('sitemap.xml', xml()); write('robots.txt', robots); write('logo.png', 'image');
+    write(GOOGLE_VERIFICATION_FILE, verificationContent);
     for (const path of paths.filter((p) => !p.endsWith('.pdf'))) write(path === '/' ? 'index.html' : `${path.slice(1)}/index.html`, fixture(path));
     write(pdfPath.slice(1), '%PDF-1.7\nfixture');
     write('404.html', fixture('/404', { noindex: true }));
@@ -75,7 +77,7 @@ test('detects missing PDFs, unlisted HTML, missing source routes and incorrect r
   const { result } = validateBuild(dir, { sourcePages: join(dir, 'source-pages') });
   for (const text of ['missing/unreadable PDF', 'generated HTML missing from sitemap', 'source page missing from sitemap', 'incorrect target']) assert.ok(result.errors.some((e) => e.includes(text)), result.errors.join('\n'));
 }));
-function fakeFetch({ broken = false } = {}) {
+function fakeFetch({ broken = false, verification = 'valid', verificationInSitemap = false } = {}) {
   return async (input, options) => {
     assert.equal(options.redirect, 'manual'); assert.equal(options.method, 'GET');
     const u = new URL(input); const p = u.pathname;
@@ -83,7 +85,12 @@ function fakeFetch({ broken = false } = {}) {
     if (u.origin !== origin) return redirect(`${origin}/`);
     if (p === '/projects/lost-stories') return broken ? redirect(`${origin}/wrong`, 302) : redirect(`${origin}/projects/hidden-works`);
     if (p !== '/' && p.endsWith('/')) return redirect(`${origin}${p.slice(0, -1)}`);
-    if (p === '/sitemap.xml') return new Response(xml(broken ? paths.slice(0, -1) : paths), { headers: { 'content-type': 'application/xml' } });
+    if (p === GOOGLE_VERIFICATION_PATH) {
+      if (verification === 'missing') return new Response('not found', { status: 404 });
+      if (verification === 'redirect') return redirect(`${origin}/`);
+      return new Response(verification === 'invalid' ? '<html>Wrong content</html>' : verificationContent, { headers: { 'content-type': 'text/html' } });
+    }
+    if (p === '/sitemap.xml') return new Response(xml(verificationInSitemap ? [...paths, GOOGLE_VERIFICATION_PATH] : broken ? paths.slice(0, -1) : paths), { headers: { 'content-type': 'application/xml' } });
     if (p === '/robots.txt') return new Response(robots, { headers: { 'content-type': 'text/plain' } });
     if (p === pdfPath) return new Response('%PDF-1.7', { headers: { 'content-type': 'application/pdf' } });
     if (p === '/logo.png') return new Response('image', { headers: { 'content-type': 'image/png' } });
@@ -102,4 +109,51 @@ test('live validator rejects stale metadata and handles network failures', async
   const result = await validateLive({ expectedPaths: paths, snapshots: new Map([['/', { title: 'Old', description: 'Old', schema: [] }]]), fetcher: fakeFetch() });
   assert.ok(result.errors.some((e) => e.includes('live title/description differs'))); assert.ok(result.errors.some((e) => e.includes('live JSON-LD differs')));
   const unavailable = await validateLive({ expectedPaths: ['/'], fetcher: async () => { throw new Error('network unavailable'); } }); assert.ok(unavailable.errors.some((e) => e.includes('HTTP request failed')));
+});
+
+
+test('checks source and build Google ownership files without treating them as SEO pages', () => withBuild((dir) => {
+  const sourcePublic = mkdtempSync(join(tmpdir(), 'gaf-seo-verification-source-'));
+  try {
+    const sourceFile = join(sourcePublic, GOOGLE_VERIFICATION_FILE);
+    writeFileSync(sourceFile, verificationContent);
+    const validate = () => validateBuild(dir, { sourcePublic });
+    const valid = validate();
+    assert.deepEqual(valid.result.errors, []);
+    assert.equal(valid.snapshots.size, paths.length - 1);
+    assert.ok(!valid.paths.includes(GOOGLE_VERIFICATION_PATH));
+    rmSync(sourceFile);
+    assert.ok(validate().result.errors.some((e) => e.includes('public/') && e.includes('missing/unreadable Google verification')));
+    writeFileSync(sourceFile, 'wrong');
+    assert.ok(validate().result.errors.some((e) => e.includes('public/') && e.includes('invalid Google verification content')));
+    writeFileSync(sourceFile, verificationContent + '\n');
+    assert.ok(validate().result.errors.some((e) => e.includes('differs between public and dist')));
+  } finally { rmSync(sourcePublic, { recursive: true, force: true }); }
+}));
+
+test('detects missing or altered build ownership file and excludes only the exact root file', () => withBuild((dir, write) => {
+  rmSync(join(dir, GOOGLE_VERIFICATION_FILE));
+  assert.ok(validateBuild(dir).result.errors.some((e) => e.includes('dist/') && e.includes('missing/unreadable Google verification')));
+  write(GOOGLE_VERIFICATION_FILE, 'incorrect');
+  assert.ok(validateBuild(dir).result.errors.some((e) => e.includes('invalid Google verification content')));
+  write(GOOGLE_VERIFICATION_FILE, verificationContent);
+  write(`nested/${GOOGLE_VERIFICATION_FILE}`, verificationContent);
+  assert.ok(validateBuild(dir).result.errors.some((e) => e.includes('/nested/') && e.includes('generated HTML missing from sitemap')));
+}));
+
+test('rejects Google verification file and extensionless alias in sitemap', () => {
+  for (const path of [GOOGLE_VERIFICATION_PATH, GOOGLE_VERIFICATION_PATH.replace(/\.html$/, '')]) {
+    const r = report();
+    assert.deepEqual(parseSitemap(xml([...paths, path]), r), paths);
+    assert.ok(r.errors.some((e) => e.includes('Google verification file must not be listed')));
+  }
+});
+
+test('live ownership check rejects missing, redirected or incorrect content and sitemap inclusion', async () => {
+  for (const verification of ['missing', 'redirect', 'invalid']) {
+    const r = await validateLive({ expectedPaths: paths, fetcher: fakeFetch({ verification }) });
+    assert.ok(r.errors.some((e) => e.includes(GOOGLE_VERIFICATION_PATH) && e.includes('Google verification')));
+  }
+  const r = await validateLive({ expectedPaths: paths, fetcher: fakeFetch({ verificationInSitemap: true }) });
+  assert.ok(r.errors.some((e) => e.includes('Google verification file must not be listed')));
 });
