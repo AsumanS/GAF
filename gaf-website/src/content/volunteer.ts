@@ -4,7 +4,7 @@
  */
 export const volunteerContent = {
   metaDescription:
-    'Volunteer with Golden Archive Foundation — contribute time, skills, and experience to the work of the Foundation.',
+    'Contribute your skills to Golden Archive Foundation through potential volunteer opportunities in research, communications, outreach, and organizational support.',
   paragraphs: [
     'Golden Archive Foundation welcomes volunteers who would like to contribute their time, skills, and experience to the work of the Foundation.',
     'Volunteer needs change over time. Opportunities may involve administration, communications, outreach, research, events, digital content, organizational support, or other work that helps the Foundation operate and grow.',

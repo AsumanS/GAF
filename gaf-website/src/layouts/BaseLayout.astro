@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Seo from '../components/Seo.astro';
 import StructuredData from '../components/StructuredData.astro';
+import type { ResearchArticle } from '../content/researchArticles';
 
 type Props = {
   title: string;
@@ -13,6 +14,7 @@ type Props = {
   ogType?: 'website' | 'article';
   noindex?: boolean;
   includeOrganizationSchema?: boolean;
+  article?: ResearchArticle;
   /** When false, main does not flex-grow (avoids a blank band above the footer on short pages). */
   growMain?: boolean;
 };
@@ -20,10 +22,11 @@ type Props = {
 const {
   title,
   description,
-  canonicalPath,
+  canonicalPath = Astro.url.pathname.replace(/\/$/, '') || '/',
   ogType,
   noindex = false,
   includeOrganizationSchema = true,
+  article,
   growMain = true,
 } = Astro.props;
 ---
@@ -41,7 +44,14 @@ const {
       ogType={ogType}
       noindex={noindex}
     />
-    {includeOrganizationSchema ? <StructuredData /> : null}
+    {includeOrganizationSchema && !noindex ? (
+      <StructuredData
+        title={title}
+        description={description}
+        canonicalPath={canonicalPath}
+        article={article}
+      />
+    ) : null}
   </head>
   <body class="flex min-h-screen flex-col">
     <SkipLink />

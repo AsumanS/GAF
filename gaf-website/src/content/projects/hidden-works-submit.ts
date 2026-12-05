@@ -28,7 +28,7 @@ export type AgreementGroup = {
 
 export const hiddenWorksSubmitContent = {
   metaDescription:
-    'Submit a historically significant public-domain work for consideration in the Hidden Works Discovery Contest.',
+    'Submit a historically significant work first published on or before May 31, 1777. Review the contest rules, eligibility, and submission requirements.',
   intro: [
     'Help us discover important works from the world’s literary heritage that have remained outside the reach of a wider American readership.',
     'The Hidden Works Discovery Contest invites participants to identify historically significant public-domain works and document why they deserve renewed attention. Golden Archive Foundation intends to select three qualifying works. Works selected through the competition will be prepared for English-language publication and introduced to readers in the United States.',

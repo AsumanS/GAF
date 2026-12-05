@@ -102,7 +102,7 @@ export const scholarlyConversations: ScholarlyConversation[] = [
 
 export const conversationsContent = {
   metaDescription:
-    'Conversations with historians, literary researchers, translators, bibliographers, librarians, and other specialists, published by Golden Archive Foundation.',
+    'Explore planned scholarly conversations on literary history, historical books, manuscripts, translation, rare-book collections, and cultural rediscovery.',
   intro:
     'Scholarly Conversations publishes interviews with historians, literary researchers, translators, bibliographers, librarians, and other specialists. Each conversation stays with the works, copies, and questions in the Foundation’s research.',
   featuredHeading: 'Featured Conversation',

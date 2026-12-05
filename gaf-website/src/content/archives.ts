@@ -85,7 +85,7 @@ export const archiveRecordSections: RecordSection[] = [
 
 export const archivesContent = {
   metaDescription:
-    'Source-based research records from Golden Archive Foundation on individual historical works, manuscripts, early editions, and bibliographic discoveries.',
+    'A Golden Archive Foundation research initiative dedicated to historical works, manuscripts, early editions, and source-based bibliographic discoveries.',
   intro:
     'From the Archives publishes source-based research records on single historical works: manuscripts, early editions, and bibliographic discoveries. Each record stays with one work, rather than with a general question.',
   contrast:

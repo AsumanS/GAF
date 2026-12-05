@@ -51,7 +51,7 @@ export const publicationSeries: PublicationSeries[] = [
 
 export const publicationSeriesContent = {
   metaDescription:
-    'Publication series from Golden Archive Foundation, grouping Research Articles by shared subject and publication order.',
+    'Explore thematic research series on literary rediscovery, the literary canon, cultural memory, storytelling, and the transmission of knowledge.',
   ongoingHeading: 'Ongoing',
   completedHeading: 'Completed',
   completedEmpty: 'No series is complete yet.',

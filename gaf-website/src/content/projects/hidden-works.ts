@@ -2,7 +2,7 @@ import type { ProjectPageContent } from '../../types/projectPage';
 
 export const hiddenWorksContent: ProjectPageContent = {
   metaDescription:
-    'Hidden Works looks for historically significant works that have never reached a general U.S. readership in an accessible English edition. Discover, contribute, or support cultural recovery.',
+    'Enter the Hidden Works Discovery Contest to identify historically significant public-domain works that have not reached a general U.S. readership in an accessible English edition.',
   opening:
     'Celebrating America’s 250th Anniversary Through New Discoveries from the World’s Literary Heritage',
   heroBody:

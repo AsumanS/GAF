@@ -11,7 +11,7 @@ export type DonationJurisdictionDisclosure = {
  */
 export const donateContent = {
   metaDescription:
-    'Support Golden Archive Foundation — information about contributing to research, publishing, and public programs.',
+    'Support cultural heritage preservation, literary rediscovery, research, publishing, and public humanities through donations to Golden Archive Foundation.',
   heading: 'Support Golden Archive Foundation',
   intro:
     'Your contribution supports our mission to preserve, rediscover, and share cultural knowledge through research, publishing, and public programs.',

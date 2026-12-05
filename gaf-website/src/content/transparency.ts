@@ -6,7 +6,8 @@ export type TransparencyLink = {
 };
 
 export const transparencyContent = {
-  metaDescription: `Tax-exempt status, governance, and financial transparency for ${site.organizationName}.`,
+  metaDescription:
+    'Review Golden Archive Foundation’s 501(c)(3) tax-exempt status, nonprofit governance, financial statements, annual reports, and public organizational records.',
   intro:
     'Golden Archive Foundation is committed to responsible governance, financial transparency, and public accountability. Organizational, governance, and financial records are available below.',
   taxExempt: {
