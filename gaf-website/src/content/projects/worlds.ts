@@ -7,7 +7,7 @@ import type { ProjectPageContent } from '../../types/projectPage';
  */
 export const worldsContent: ProjectPageContent = {
   metaDescription:
-    'Worlds Imagined: An Atlas of Mythic Cosmologies brings cultural world models together through research, illustration, and storytelling.',
+    'Explore mythic cosmologies, sacred geography, and cultural world models through a collaborative atlas of mythology, research, illustration, and storytelling.',
   opening: 'Every culture has imagined the shape of the world.',
   heroBody:
     'Where it begins and ends, what lies above or below it, how the heavens are arranged, where extraordinary beings dwell, and how human life fits within a larger cosmos. Those ideas survive in stories, maps, sacred geographies, diagrams, art, and traditions passed across generations.',

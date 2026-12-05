@@ -1,6 +1,6 @@
 export const aboutContent = {
   metaDescription:
-    'Who Golden Archive Foundation is, its mission and vision, why cultural memory matters, and its areas of work.',
+    'Learn about Golden Archive Foundation, a 501(c)(3) public charity dedicated to cultural heritage, storytelling, arts, research, and charitable service.',
   intro:
     'Golden Archive Foundation is a 501(c)(3) public charity dedicated to cultural heritage, storytelling, arts, research, and charitable service.',
   whoWeAre: [

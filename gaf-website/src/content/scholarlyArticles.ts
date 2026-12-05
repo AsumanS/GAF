@@ -21,7 +21,7 @@ export const scholarlyArticleCategories: Array<{
 
 export const scholarlyArticlesContent = {
   metaDescription:
-    'Selected academic research on literature, history, cultural heritage, human knowledge, and the ideas that shape our understanding of the world.',
+    'Discover selected academic research on world literature, cultural transmission, mythology, cosmology, cultural memory, and the effects of reading.',
   intro:
     'Selected academic research exploring literature, history, cultural heritage, human knowledge, and the ideas that shape our understanding of the world.',
   topicsHeading: 'Topics',

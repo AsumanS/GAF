@@ -41,6 +41,8 @@ export type ResearchArticle = {
   categoryId: ArticleCategoryId;
   motif: ArticleMotif;
   summary: string;
+  /** SEO-only description; does not replace the visible lede or summary. */
+  metaDescription?: string;
   status: ArticleStatus;
   /**
    * ISO date (YYYY-MM-DD) once the article is released.
@@ -73,6 +75,8 @@ export const articleCategories: Array<{ id: ArticleCategoryId; label: string }> 
 export const researchArticles: ResearchArticle[] = [
   {
     slug: 'the-reality-of-the-found-book',
+    metaDescription:
+      'Explore the found-manuscript motif in Don Quixote, The Castle of Otranto, and The Name of the Rose, and how it transforms the reader’s experience of fiction.',
     title: 'The Reality of the Found Book',
     categoryId: 'rediscovery',
     motif: 'rediscovery',
@@ -88,6 +92,8 @@ export const researchArticles: ResearchArticle[] = [
   },
   {
     slug: 'where-did-the-seventh-sister-go',
+    metaDescription:
+      'Explore the myths of the Pleiades and the missing Seventh Sister across Greek, Indigenous Australian, and Native American storytelling traditions.',
     title: 'Where Did the Seventh Sister Go?',
     categoryId: 'oral-tradition',
     motif: 'oral-tradition',
@@ -103,6 +109,8 @@ export const researchArticles: ResearchArticle[] = [
   },
   {
     slug: 'the-lost-books-that-were-never-lost',
+    metaDescription:
+      'Discover how translation, publishing, cultural transmission, and literary canons shape which historical works become known to readers around the world.',
     title: 'The Lost Books That Were Never Lost',
     categoryId: 'circulation',
     motif: 'circulation',
@@ -166,7 +174,7 @@ export const researchArticles: ResearchArticle[] = [
 
 export const researchArticlesContent = {
   metaDescription:
-    'Research articles from Golden Archive Foundation on literature, history, cultural heritage, translation, and cultural memory.',
+    'Read original research articles and critical essays on literary history, cultural heritage, forgotten books, translation, oral traditions, and cultural memory.',
   intro:
     'Golden Archive Foundation publishes research articles on literature, history, cultural heritage, translation, and cultural memory. These essays ask how works travel, how they are remembered, and how a culture decides what is worth keeping.',
   featuredHeading: 'Featured Article',

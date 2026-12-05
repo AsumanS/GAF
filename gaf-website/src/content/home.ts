@@ -1,6 +1,6 @@
 export const homeContent = {
   metaDescription:
-    'Golden Archive Foundation brings ancient stories, cultural memory, and creative service to modern audiences through research, publishing, public humanities, and charitable work.',
+    'Golden Archive Foundation is a nonprofit dedicated to cultural heritage preservation, literary rediscovery, research, publishing, and public humanities.',
   hero: {
     titleLineOne: 'Stories from the Past',
     titleLineTwo: 'Service for the Future',

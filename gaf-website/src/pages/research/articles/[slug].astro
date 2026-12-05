@@ -58,7 +58,7 @@ function figureBefore(paragraph: string) {
 
 <BaseLayout
   title={article.title}
-  description={article.lede ?? article.summary}
+  description={article.metaDescription ?? article.lede ?? article.summary}
   canonicalPath={articleHref(article)}
   ogType="article"
 >

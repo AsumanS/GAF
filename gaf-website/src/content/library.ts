@@ -3,7 +3,7 @@
  */
 export const libraryContent = {
   metaDescription:
-    'A curated collection of scholarly articles, books, historical documents, lectures, videos, and other resources that inform and enrich Golden Archive Foundation’s intellectual and cultural work.',
+    'Explore Golden Archive Foundation’s curated research library and discover scholarly articles and resources on literature, mythology, history, and cultural heritage.',
   intro:
     'A curated collection of scholarly articles, books, historical documents, lectures, videos, and other resources that inform and enrich Golden Archive Foundation’s intellectual and cultural work. Bringing together valuable research, diverse perspectives, and significant works from across disciplines, the Library offers readers a place to explore the knowledge, ideas, and traditions that inspire our research and public programs.',
 };
