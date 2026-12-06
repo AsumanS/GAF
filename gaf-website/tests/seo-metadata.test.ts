@@ -85,8 +85,10 @@ describe('approved page SEO metadata', () => {
     );
   });
 
-  it('uses SEO-only descriptions for the three published articles', () => {
+  it('uses SEO-only descriptions for the four published articles', () => {
     const expected = {
+      'the-new-human-superpower-critical-thinking':
+        'Explore how critical thinking develops, improves learning and judgment, supports collective reasoning, and shapes human thought in the age of artificial intelligence.',
       'the-reality-of-the-found-book':
         'Explore the found-manuscript motif in Don Quixote, The Castle of Otranto, and The Name of the Rose, and how it transforms the reader’s experience of fiction.',
       'where-did-the-seventh-sister-go':
@@ -98,7 +100,11 @@ describe('approved page SEO metadata', () => {
       const article = researchArticles.find((entry) => entry.slug === slug);
       expect(article?.status).toBe('published');
       expect(article?.metaDescription).toBe(description);
-      expect(article?.lede).toBeTruthy();
+      if (slug === 'the-new-human-superpower-critical-thinking') {
+        expect(article?.lede).toBeUndefined();
+      } else {
+        expect(article?.lede).toBeTruthy();
+      }
       expect(article?.summary).toBeTruthy();
       expect(article?.metaDescription).not.toBe(article?.lede);
     }

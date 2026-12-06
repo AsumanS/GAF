@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
+  citationSegments,
   publicArticleListing,
   researchArticles,
   type ResearchArticle,
@@ -23,18 +25,27 @@ describe('public research article listing', () => {
   it('publishes the completed articles with the newest one featured', () => {
     const published = researchArticles.filter((entry) => entry.status === 'published');
     expect(published.map((entry) => entry.slug)).toEqual([
+      'the-new-human-superpower-critical-thinking',
       'the-reality-of-the-found-book',
       'where-did-the-seventh-sister-go',
       'the-lost-books-that-were-never-lost',
     ]);
     expect(published[0]?.paragraphs?.length).toBeGreaterThan(0);
-    expect(published[0]?.publishedOn).toBe('2026-11-09');
-    expect(published[1]?.publishedOn).toBe('2026-10-28');
-    expect(published[2]?.publishedOn).toBe('2026-10-23');
+    expect(published[0]?.publishedOn).toBe('2026-12-06');
+    expect(published[0]?.sources).toHaveLength(35);
+    expect(published[0]?.paragraphs?.filter((p) => p.startsWith('## '))).toHaveLength(8);
+    expect(published[0]?.paragraphs?.filter((p) => !p.startsWith('## '))).toHaveLength(27);
+    expect(published[0]?.image?.src).toBe(
+      '/assets/research/the-new-human-superpower-critical-thinking.png',
+    );
+    expect(published[1]?.publishedOn).toBe('2026-11-09');
+    expect(published[2]?.publishedOn).toBe('2026-10-28');
+    expect(published[3]?.publishedOn).toBe('2026-10-23');
 
     const listing = publicArticleListing(researchArticles);
-    expect(listing.featured?.slug).toBe('the-reality-of-the-found-book');
+    expect(listing.featured?.slug).toBe('the-new-human-superpower-critical-thinking');
     expect(listing.latest.map((entry) => entry.slug)).toEqual([
+      'the-reality-of-the-found-book',
       'where-did-the-seventh-sister-go',
       'the-lost-books-that-were-never-lost',
     ]);
@@ -42,6 +53,24 @@ describe('public research article listing', () => {
     const hidden = researchArticles.filter((entry) => entry.status !== 'published');
     expect(hidden).toHaveLength(5);
     expect(hidden.every((entry) => entry.status === 'planned')).toBe(true);
+  });
+
+  it('preserves the approved critical thinking manuscript without editorial changes', () => {
+    const entry = researchArticles.find((article) => article.slug === 'the-new-human-superpower-critical-thinking')!;
+    expect(entry.lede).toBeUndefined();
+    expect(entry.sourcesHeading).toBe('References');
+    expect(entry.unnumberedSources).toBe(true);
+    const plain = (text: string) => citationSegments(text).map((part) => part.text).join('');
+    const original = [
+      entry.title,
+      ...entry.paragraphs!.map((part) => plain(part.startsWith('## ') ? part.slice(3) : part)),
+      entry.sourcesHeading,
+      ...entry.sources!.map((source) => plain(source.citation) + ' ' + source.url),
+    ];
+    expect(original).toHaveLength(72);
+    expect(createHash('sha256').update(JSON.stringify(original), 'utf8').digest('hex')).toBe(
+      'be60f6d0ce362e6af83a2df87152057b12dc1df30f446a55c10735ca4745af07',
+    );
   });
 
   it('does not treat a publication date as publication status', () => {

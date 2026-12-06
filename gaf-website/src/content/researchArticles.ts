@@ -1,9 +1,16 @@
+import { criticalThinkingArticleBody } from './articles/theNewHumanSuperpowerCriticalThinking';
 import { foundBookArticleBody } from './articles/theRealityOfTheFoundBook';
 import { lostBooksArticleBody } from './articles/theLostBooksThatWereNeverLost';
 import { seventhSisterArticleBody } from './articles/whereDidTheSeventhSisterGo';
 
 export type ArticleCategoryId =
-  'circulation' | 'rediscovery' | 'canon' | 'memory' | 'translation' | 'oral-tradition';
+  | 'critical-thinking'
+  | 'circulation'
+  | 'rediscovery'
+  | 'canon'
+  | 'memory'
+  | 'translation'
+  | 'oral-tradition';
 
 export type ArticleMotif =
   'circulation' | 'rediscovery' | 'canon' | 'memory' | 'translation' | 'oral-tradition';
@@ -56,10 +63,14 @@ export type ResearchArticle = {
   paragraphs?: string[];
   figures?: ArticleInlineFigure[];
   sources?: ArticleSource[];
+  /** Preserve an author-supplied reference heading and list presentation when specified. */
+  sourcesHeading?: string;
+  unnumberedSources?: boolean;
   featured?: boolean;
 };
 
 export const articleCategories: Array<{ id: ArticleCategoryId; label: string }> = [
+  { id: 'critical-thinking', label: 'Critical Thinking' },
   { id: 'circulation', label: 'Cultural Circulation' },
   { id: 'rediscovery', label: 'Rediscovery' },
   { id: 'canon', label: 'Literary Canon' },
@@ -73,6 +84,25 @@ export const articleCategories: Array<{ id: ArticleCategoryId; label: string }> 
  * Planned and draft entries stay here, but only `status: 'published'` is shown publicly.
  */
 export const researchArticles: ResearchArticle[] = [
+  {
+    slug: 'the-new-human-superpower-critical-thinking',
+    title: 'The New Human Superpower: Critical Thinking',
+    categoryId: 'critical-thinking',
+    motif: 'memory',
+    metaDescription:
+      'Explore how critical thinking develops, improves learning and judgment, supports collective reasoning, and shapes human thought in the age of artificial intelligence.',
+    summary: 'The accumulation of knowledge and the development of the capacity to think constitute two distinct dimensions of human intellectual advancement.',
+    sourcesHeading: 'References',
+    unnumberedSources: true,
+    status: 'published',
+    publishedOn: '2026-12-06',
+    featured: true,
+    image: {
+      src: '/assets/research/the-new-human-superpower-critical-thinking.png',
+      alt: 'A classical marble figure contemplating a luminous miniature likeness of himself against a dark blue background.',
+    },
+    ...criticalThinkingArticleBody,
+  },
   {
     slug: 'the-reality-of-the-found-book',
     metaDescription:
