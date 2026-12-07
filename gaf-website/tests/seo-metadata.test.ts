@@ -24,7 +24,7 @@ describe('approved page SEO metadata', () => {
     expect(source('pages/index.astro')).toContain('title="Cultural Heritage Research & Publishing"');
     expect(source('pages/about.astro')).toContain('title="About Our Foundation"');
     expect(source('pages/library.astro')).toContain('title="Cultural Heritage Research Library"');
-    expect(source('pages/library/scholarly-articles.astro')).toContain('title="Scholarly Articles on Literature, Mythology & Reading"');
+    expect(source('pages/library/scholarly-articles.astro')).toContain('title="Scholarly Articles on Literature, Mythology, Reading & Critical Thinking"');
     expect(source('pages/research/articles.astro')).toContain('title="Literary & Cultural Heritage Research Articles"');
     expect(source('pages/research/archives.astro')).toContain('title="From the Archives: Manuscripts & Historical Works"');
     expect(source('pages/projects/index.astro')).toContain('title="Cultural Heritage Projects"');
@@ -48,7 +48,7 @@ describe('approved page SEO metadata', () => {
       'Explore Golden Archive Foundation’s curated research library and discover scholarly articles and resources on literature, mythology, history, and cultural heritage.',
     );
     expect(scholarlyArticlesContent.metaDescription).toBe(
-      'Discover selected academic research on world literature, cultural transmission, mythology, cosmology, cultural memory, and the effects of reading.',
+      'Discover selected academic research on world literature, mythology, cultural transmission, cultural memory, reading, and critical thinking.',
     );
     expect(researchArticlesContent.metaDescription).toBe(
       'Read original research articles and critical essays on literary history, cultural heritage, forgotten books, translation, oral traditions, and cultural memory.',
@@ -85,8 +85,10 @@ describe('approved page SEO metadata', () => {
     );
   });
 
-  it('uses SEO-only descriptions for the three published articles', () => {
+  it('uses SEO-only descriptions for the four published articles', () => {
     const expected = {
+      'the-new-human-superpower-critical-thinking':
+        'Explore how critical thinking develops, improves learning and judgment, supports collective reasoning, and shapes human thought in the age of artificial intelligence.',
       'the-reality-of-the-found-book':
         'Explore the found-manuscript motif in Don Quixote, The Castle of Otranto, and The Name of the Rose, and how it transforms the reader’s experience of fiction.',
       'where-did-the-seventh-sister-go':
@@ -98,7 +100,11 @@ describe('approved page SEO metadata', () => {
       const article = researchArticles.find((entry) => entry.slug === slug);
       expect(article?.status).toBe('published');
       expect(article?.metaDescription).toBe(description);
-      expect(article?.lede).toBeTruthy();
+      if (slug === 'the-new-human-superpower-critical-thinking') {
+        expect(article?.lede).toBeUndefined();
+      } else {
+        expect(article?.lede).toBeTruthy();
+      }
       expect(article?.summary).toBeTruthy();
       expect(article?.metaDescription).not.toBe(article?.lede);
     }
