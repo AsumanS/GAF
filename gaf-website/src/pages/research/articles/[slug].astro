@@ -5,7 +5,7 @@ import ArticleSupport from '../../../components/editorial/ArticleSupport.astro';
 import {
   articleHref,
   categoryLabel,
-  citationSegments,
+  sourceCitationSegments,
   formatArticleDate,
   researchArticles,
   type ResearchArticle,
@@ -43,6 +43,7 @@ const sourceBlocks = sources.reduce<Array<{ group: string; start: number; source
 );
 
 function sourceLinks(source: (typeof sources)[number]): string[] {
+  if (sourceCitationSegments(source).some((segment) => segment.href)) return [];
   if (source.urls?.length) return source.urls;
   return source.url ? [source.url] : [];
 }
@@ -125,8 +126,21 @@ function figureBefore(paragraph: string) {
                     <ol start={block.start} style={article.unnumberedSources ? 'list-style: none; padding-inline-start: 0;' : undefined}>
                       {block.sources.map((source) => (
                         <li>
-                          {citationSegments(source.citation).map((segment) =>
-                            segment.italic ? <em>{segment.text}</em> : segment.text,
+                          {sourceCitationSegments(source).map((segment) =>
+                            segment.href ? (
+                              <a
+                                href={segment.href}
+                                class="text-ink underline decoration-ink/30 underline-offset-[0.18em] hover:text-accent"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {segment.italic ? <em>{segment.text}</em> : segment.text}
+                              </a>
+                            ) : segment.italic ? (
+                              <em>{segment.text}</em>
+                            ) : (
+                              segment.text
+                            ),
                           )}
                           {sourceLinks(source).map((href) => (
                             <>

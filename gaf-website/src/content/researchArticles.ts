@@ -1,3 +1,4 @@
+import { brainRotArticleBody } from './articles/brainRot';
 import { criticalThinkingArticleBody } from './articles/theNewHumanSuperpowerCriticalThinking';
 import { foundBookArticleBody } from './articles/theRealityOfTheFoundBook';
 import { lostBooksArticleBody } from './articles/theLostBooksThatWereNeverLost';
@@ -36,6 +37,8 @@ export type ArticleInlineFigure = {
 export type ArticleSource = {
   citation: string;
   url?: string;
+  /** A title within the citation to render as the link, rather than appending a URL. */
+  linkedTitle?: string;
   /** Extra links when a source names more than one. */
   urls?: string[];
   /** Bibliography section. Consecutive sources with the same label stay together. */
@@ -58,6 +61,8 @@ export type ResearchArticle = {
   publishedOn: string;
   /** Optional historical or archival image. The motif is used when this is absent. */
   image?: ArticleImage;
+  /** Opt in to this article’s image for social sharing; other pages retain the site default. */
+  useArticleImageForSocial?: boolean;
   /** Opening sentence shown under the title and on the article card. */
   lede?: string;
   paragraphs?: string[];
@@ -84,6 +89,25 @@ export const articleCategories: Array<{ id: ArticleCategoryId; label: string }> 
  * Planned and draft entries stay here, but only `status: 'published'` is shown publicly.
  */
 export const researchArticles: ResearchArticle[] = [
+  {
+    slug: 'brain-rot-is-the-modern-mind-losing-its-edge',
+    title: 'Brain Rot: Is the Modern Mind Losing Its Edge?',
+    categoryId: 'critical-thinking',
+    motif: 'memory',
+    metaDescription:
+      'Explore brain rot, digital habits, attention, memory, and cognitive performance, and how intellectual displacement may shape the modern human mind.',
+    summary: 'The expression brain rot has become part of the vocabulary through which contemporary society discusses its intellectual condition.',
+    sourcesHeading: 'References',
+    status: 'published',
+    publishedOn: '2026-12-11',
+    featured: true,
+    useArticleImageForSocial: true,
+    image: {
+      src: '/assets/research/brain-rot-is-the-modern-mind-losing-its-edge.webp',
+      alt: 'A classical marble bust containing a grand library, surrounded by floating digital screens representing the modern intellectual environment.',
+    },
+    ...brainRotArticleBody,
+  },
   {
     slug: 'the-new-human-superpower-critical-thinking',
     title: 'The New Human Superpower: Critical Thinking',
@@ -270,6 +294,22 @@ export function citationSegments(citation: string): Array<{ text: string; italic
   }
   if (last < citation.length) segments.push({ text: citation.slice(last), italic: false });
   return segments;
+}
+
+/** Preserve legacy citations; link only explicitly designated source titles. */
+export function sourceCitationSegments(
+  source: ArticleSource,
+): Array<{ text: string; italic: boolean; href?: string }> {
+  const title = source.linkedTitle;
+  const index = title ? source.citation.indexOf(title) : -1;
+  if (!title || !source.url || source.urls?.length || index < 0) {
+    return citationSegments(source.citation);
+  }
+  return [
+    ...citationSegments(source.citation.slice(0, index)),
+    { text: title, italic: false, href: source.url },
+    ...citationSegments(source.citation.slice(index + title.length)),
+  ];
 }
 
 export function articleHref(

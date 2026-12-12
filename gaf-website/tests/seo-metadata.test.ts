@@ -85,8 +85,10 @@ describe('approved page SEO metadata', () => {
     );
   });
 
-  it('uses SEO-only descriptions for the four published articles', () => {
+  it('uses SEO-only descriptions for the five published articles', () => {
     const expected = {
+      'brain-rot-is-the-modern-mind-losing-its-edge':
+        'Explore brain rot, digital habits, attention, memory, and cognitive performance, and how intellectual displacement may shape the modern human mind.',
       'the-new-human-superpower-critical-thinking':
         'Explore how critical thinking develops, improves learning and judgment, supports collective reasoning, and shapes human thought in the age of artificial intelligence.',
       'the-reality-of-the-found-book':
@@ -100,7 +102,7 @@ describe('approved page SEO metadata', () => {
       const article = researchArticles.find((entry) => entry.slug === slug);
       expect(article?.status).toBe('published');
       expect(article?.metaDescription).toBe(description);
-      if (slug === 'the-new-human-superpower-critical-thinking') {
+      if (slug === 'the-new-human-superpower-critical-thinking' || slug === 'brain-rot-is-the-modern-mind-losing-its-edge') {
         expect(article?.lede).toBeUndefined();
       } else {
         expect(article?.lede).toBeTruthy();
