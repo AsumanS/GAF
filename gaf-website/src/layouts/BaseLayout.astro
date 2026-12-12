@@ -43,6 +43,8 @@ const {
       canonicalPath={canonicalPath}
       ogType={ogType}
       noindex={noindex}
+      image={article?.useArticleImageForSocial ? article.image?.src : undefined}
+      imageAlt={article?.useArticleImageForSocial ? article.image?.alt : undefined}
     />
     {includeOrganizationSchema && !noindex ? (
       <StructuredData

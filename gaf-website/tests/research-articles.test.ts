@@ -4,6 +4,7 @@ import {
   citationSegments,
   publicArticleListing,
   researchArticles,
+  sourceCitationSegments,
   type ResearchArticle,
 } from '../src/content/researchArticles';
 
@@ -25,26 +26,34 @@ describe('public research article listing', () => {
   it('publishes the completed articles with the newest one featured', () => {
     const published = researchArticles.filter((entry) => entry.status === 'published');
     expect(published.map((entry) => entry.slug)).toEqual([
+      'brain-rot-is-the-modern-mind-losing-its-edge',
       'the-new-human-superpower-critical-thinking',
       'the-reality-of-the-found-book',
       'where-did-the-seventh-sister-go',
       'the-lost-books-that-were-never-lost',
     ]);
-    expect(published[0]?.paragraphs?.length).toBeGreaterThan(0);
-    expect(published[0]?.publishedOn).toBe('2026-12-06');
-    expect(published[0]?.sources).toHaveLength(35);
-    expect(published[0]?.paragraphs?.filter((p) => p.startsWith('## '))).toHaveLength(8);
+    expect(published[0]?.publishedOn).toBe('2026-12-11');
+    expect(published[0]?.sources).toHaveLength(34);
+    expect(published[0]?.paragraphs?.filter((p) => p.startsWith('## '))).toHaveLength(6);
     expect(published[0]?.paragraphs?.filter((p) => !p.startsWith('## '))).toHaveLength(27);
-    expect(published[0]?.image?.src).toBe(
+    expect(published[0]?.image?.src).toBe('/assets/research/brain-rot-is-the-modern-mind-losing-its-edge.webp');
+    expect(published[0]?.useArticleImageForSocial).toBe(true);
+    expect(published[1]?.paragraphs?.length).toBeGreaterThan(0);
+    expect(published[1]?.publishedOn).toBe('2026-12-06');
+    expect(published[1]?.sources).toHaveLength(35);
+    expect(published[1]?.paragraphs?.filter((p) => p.startsWith('## '))).toHaveLength(8);
+    expect(published[1]?.paragraphs?.filter((p) => !p.startsWith('## '))).toHaveLength(27);
+    expect(published[1]?.image?.src).toBe(
       '/assets/research/the-new-human-superpower-critical-thinking.png',
     );
-    expect(published[1]?.publishedOn).toBe('2026-11-09');
-    expect(published[2]?.publishedOn).toBe('2026-10-28');
-    expect(published[3]?.publishedOn).toBe('2026-10-23');
+    expect(published[2]?.publishedOn).toBe('2026-11-09');
+    expect(published[3]?.publishedOn).toBe('2026-10-28');
+    expect(published[4]?.publishedOn).toBe('2026-10-23');
 
     const listing = publicArticleListing(researchArticles);
-    expect(listing.featured?.slug).toBe('the-new-human-superpower-critical-thinking');
+    expect(listing.featured?.slug).toBe('brain-rot-is-the-modern-mind-losing-its-edge');
     expect(listing.latest.map((entry) => entry.slug)).toEqual([
+      'the-new-human-superpower-critical-thinking',
       'the-reality-of-the-found-book',
       'where-did-the-seventh-sister-go',
       'the-lost-books-that-were-never-lost',
@@ -70,6 +79,33 @@ describe('public research article listing', () => {
     expect(original).toHaveLength(72);
     expect(createHash('sha256').update(JSON.stringify(original), 'utf8').digest('hex')).toBe(
       'be60f6d0ce362e6af83a2df87152057b12dc1df30f446a55c10735ca4745af07',
+    );
+  });
+
+  it('preserves the supplied Brain Rot manuscript and clickable reference titles', () => {
+    const entry = researchArticles.find((article) => article.slug === 'brain-rot-is-the-modern-mind-losing-its-edge')!;
+    expect(entry.lede).toBeUndefined();
+    expect(entry.sourcesHeading).toBe('References');
+    expect(entry.unnumberedSources).toBeUndefined();
+    const plain = (text: string) => citationSegments(text).map((part) => part.text).join('');
+    const original = [
+      entry.title,
+      ...entry.paragraphs!.map((part) => plain(part.startsWith('## ') ? part.slice(3) : part)),
+      entry.sourcesHeading,
+      ...entry.sources!.map((source) => plain(source.citation) + ' ' + source.url),
+    ];
+    expect(original).toHaveLength(69);
+    expect(createHash('sha256').update(JSON.stringify(original), 'utf8').digest('hex')).toBe(
+      'd0838fb3b99c895acc7b21a6ffd8eb1b62f631f463d993ea06d1e5d774a3f383',
+    );
+    for (const source of entry.sources!) {
+      const segments = sourceCitationSegments(source);
+      expect(segments.map((segment) => segment.text).join('')).toBe(plain(source.citation));
+      const linked = segments.filter((segment) => segment.href);
+      expect(linked).toEqual([{ text: source.linkedTitle, italic: false, href: source.url }]);
+    }
+    expect(sourceCitationSegments({ citation: 'Legacy *journal*', url: 'https://example.org' })).toEqual(
+      citationSegments('Legacy *journal*'),
     );
   });
 
