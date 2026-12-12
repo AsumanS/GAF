@@ -23,6 +23,7 @@ export const librarySections: LibrarySection[] = [
   },
   {
     title: 'Books & Texts',
+    href: '/library/books-and-texts',
     summary:
       'Books, historical writings, and literary works that offer valuable perspectives on cultural traditions, intellectual history, and the transmission of knowledge across generations.',
   },

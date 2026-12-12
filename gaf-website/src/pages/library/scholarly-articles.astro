@@ -13,7 +13,7 @@ function categoryLabel(id: ScholarlyArticleCategoryId): string {
 ---
 
 <BaseLayout
-  title="Scholarly Articles on Literature, Mythology, Reading & Critical Thinking"
+  title="Scholarly Articles on Literature, Mythology, Reading, Critical Thinking & Cognitive Function"
   description={c.metaDescription}
   canonicalPath="/library/scholarly-articles"
 >
@@ -68,6 +68,7 @@ function categoryLabel(id: ScholarlyArticleCategoryId): string {
             >
               <p class="meta">{categoryLabel(article.categoryId)}</p>
               <h3 class="mt-2 font-display text-2xl text-ink sm:text-3xl">
+                {article.href ? (
                 <a
                   href={article.href}
                   class="text-ink no-underline hover:text-accent"
@@ -76,11 +77,13 @@ function categoryLabel(id: ScholarlyArticleCategoryId): string {
                 >
                   {article.title}
                 </a>
+                ) : article.title}
               </h3>
               <p class="mt-3 font-sans text-sm leading-relaxed text-ink-soft">
-                {article.authors}. <em>{article.publication}</em>, {article.year}.
+                {article.authors}{article.authors.endsWith('.') ? '' : '.'} <em>{article.publication}</em>, {article.year}{article.year.endsWith('.') ? '' : '.'}
               </p>
               <p class="body-copy mt-4">{article.intro}</p>
+              {article.href ? (
               <a
                 href={article.href}
                 class="editorial-link mt-4 inline-block"
@@ -89,6 +92,7 @@ function categoryLabel(id: ScholarlyArticleCategoryId): string {
               >
                 {c.readLabel}
               </a>
+              ) : <p class="meta mt-4">Bibliographic reference</p>}
             </li>
           ))
         }

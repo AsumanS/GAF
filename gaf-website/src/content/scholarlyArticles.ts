@@ -1,4 +1,7 @@
-export type ScholarlyArticleCategoryId = 'literature' | 'mythology' | 'reading' | 'critical-thinking';
+import { brainRotScholarlyArticles } from './brainRotScholarlyArticles';
+import { additionalScholarlyArticles } from './additionalScholarlyArticles';
+
+export type ScholarlyArticleCategoryId = 'literature' | 'mythology' | 'reading' | 'critical-thinking' | 'brain-rot';
 
 export type ScholarlyArticle = {
   title: string;
@@ -7,7 +10,7 @@ export type ScholarlyArticle = {
   publication: string;
   categoryId: ScholarlyArticleCategoryId;
   intro: string;
-  href: string;
+  href?: string;
 };
 
 export const scholarlyArticleCategories: Array<{
@@ -18,13 +21,14 @@ export const scholarlyArticleCategories: Array<{
   { id: 'mythology', label: 'Mythology, Cosmology, and Cultural Memory' },
   { id: 'reading', label: 'The Importance and Effects of Reading' },
   { id: 'critical-thinking', label: 'Critical Thinking' },
+  { id: 'brain-rot', label: 'Brain Rot and Cognitive Function' },
 ];
 
 export const scholarlyArticlesContent = {
   metaDescription:
-    'Discover selected academic research on world literature, mythology, cultural transmission, cultural memory, reading, and critical thinking.',
+    'Discover selected academic research on world literature, mythology, cultural transmission, cultural memory, reading, critical thinking, digital media, and cognitive function.',
   intro:
-    'Selected academic research exploring literature, history, cultural heritage, human knowledge, and the ideas that shape our understanding of the world.',
+    'Selected academic research exploring literature, history, cultural heritage, human knowledge, cognitive function, and the ideas that shape our understanding of the world.',
   topicsHeading: 'Topics',
   topicsLabel: 'Article topics',
   allTopicsLabel: 'All topics',
@@ -307,17 +311,6 @@ export const scholarlyArticles: ScholarlyArticle[] = [
   },
   {
     title:
-      'Critical Thinking: A Statement of Expert Consensus for Purposes of Educational Assessment and Instruction. Research Findings and Recommendations',
-    authors: 'Peter A. Facione',
-    year: '1990',
-    publication: 'ERIC ED315423 (Research Report)',
-    categoryId: 'critical-thinking',
-    intro:
-      'This research report, commonly known as the Delphi Report, presents the results of an expert consensus project on critical thinking. Its account distinguishes six central cognitive skills: interpretation, analysis, evaluation, inference, explanation, and self-regulation. The framework places particular emphasis on purposeful judgment and examination of the reasoning that supports it. It remains an important starting point for understanding the intellectual operations involved in critical thinking.',
-    href: 'https://eric.ed.gov/?id=ED315423',
-  },
-  {
-    title:
       'Is Deliberation an Antidote to Extreme Partisan Polarization? Reflections on ‘America in One Room’',
     authors: 'James S. Fishkin, Alice Siu, Larry Diamond, and Norman Bradburn',
     year: '2021',
@@ -581,4 +574,6 @@ export const scholarlyArticles: ScholarlyArticle[] = [
       'A group made up of highly intelligent individuals does not necessarily perform better than every other group. This study examines collective intelligence across a range of tasks, comparing group performance with characteristics of its members and their interactions. Social sensitivity and the distribution of speaking opportunities were more closely associated with performance than average or maximum individual intelligence. The findings emphasize the importance of how people participate in collective reasoning.',
     href: 'https://doi.org/10.1126/science.1193147',
   },
+  ...brainRotScholarlyArticles,
+  ...additionalScholarlyArticles,
 ];
