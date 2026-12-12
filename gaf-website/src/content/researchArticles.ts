@@ -110,7 +110,7 @@ export const researchArticles: ResearchArticle[] = [
   },
   {
     slug: 'the-new-human-superpower-critical-thinking',
-    title: 'The New Human Superpower: Critical Thinking',
+    title: 'Critical Thinking: The New Human Superpower',
     categoryId: 'critical-thinking',
     motif: 'memory',
     metaDescription:
@@ -240,6 +240,15 @@ export const researchArticlesContent = {
   emptyState:
     'Our first research articles are currently in preparation. This section will feature original studies and critical essays on literary history, cultural heritage, translation, and the transmission of knowledge.',
 };
+
+/** Split the display heading without changing the canonical title. */
+export function articleHeading(title: string): { title: string; subtitle?: string } {
+  const separator = title.indexOf(': ');
+  if (separator < 0) return { title };
+  const subtitle = title.slice(separator + 2).trim();
+  if (!subtitle) return { title };
+  return { title: title.slice(0, separator).trim(), subtitle };
+}
 
 export function categoryLabel(id: ArticleCategoryId): string {
   return articleCategories.find((category) => category.id === id)?.label ?? id;
