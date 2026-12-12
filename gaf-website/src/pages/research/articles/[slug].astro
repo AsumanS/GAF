@@ -4,6 +4,7 @@ import ArticleParagraph from '../../../components/editorial/ArticleParagraph.ast
 import ArticleSupport from '../../../components/editorial/ArticleSupport.astro';
 import {
   articleHref,
+  articleHeading,
   categoryLabel,
   sourceCitationSegments,
   formatArticleDate,
@@ -25,6 +26,7 @@ type Props = {
 };
 
 const { article } = Astro.props;
+const heading = articleHeading(article.title);
 const dateLabel = formatArticleDate(article.publishedOn);
 const sources = article.sources ?? [];
 const sourceBlocks = sources.reduce<Array<{ group: string; start: number; sources: typeof sources }>>(
@@ -71,7 +73,10 @@ function figureBefore(paragraph: string) {
       </p>
       <p class="meta mt-4">{categoryLabel(article.categoryId)}</p>
       <div class="mt-3 flex items-start gap-5 sm:gap-8">
-        <h1 class="min-w-0 flex-1 text-4xl sm:text-5xl">{article.title}</h1>
+        <div class="min-w-0 flex-1">
+          <h1 class="text-4xl sm:text-5xl">{heading.title}</h1>
+          {heading.subtitle ? <p class="lede mt-3">{heading.subtitle}</p> : null}
+        </div>
         {
           article.image?.src ? (
             <figure class="w-32 shrink-0 sm:w-44">

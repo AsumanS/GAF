@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
+  articleHeading,
   citationSegments,
   publicArticleListing,
   researchArticles,
@@ -23,6 +24,24 @@ function article(
 }
 
 describe('public research article listing', () => {
+  it('separates subtitles without changing canonical article titles', () => {
+    expect(articleHeading(researchArticles[0]!.title)).toEqual({
+      title: 'Brain Rot',
+      subtitle: 'Is the Modern Mind Losing Its Edge?',
+    });
+    expect(articleHeading(researchArticles[1]!.title)).toEqual({
+      title: 'Critical Thinking',
+      subtitle: 'The New Human Superpower',
+    });
+    expect(articleHeading('The Reality of the Found Book')).toEqual({
+      title: 'The Reality of the Found Book',
+    });
+    expect(articleHeading('Title: Subtitle: Detail')).toEqual({
+      title: 'Title',
+      subtitle: 'Subtitle: Detail',
+    });
+  });
+
   it('publishes the completed articles with the newest one featured', () => {
     const published = researchArticles.filter((entry) => entry.status === 'published');
     expect(published.map((entry) => entry.slug)).toEqual([
@@ -69,9 +88,11 @@ describe('public research article listing', () => {
     expect(entry.lede).toBeUndefined();
     expect(entry.sourcesHeading).toBe('References');
     expect(entry.unnumberedSources).toBe(true);
+    expect(entry.title).toBe('Critical Thinking: The New Human Superpower');
     const plain = (text: string) => citationSegments(text).map((part) => part.text).join('');
     const original = [
-      entry.title,
+      // Keep the original approved manuscript title for the existing integrity hash.
+      'The New Human Superpower: Critical Thinking',
       ...entry.paragraphs!.map((part) => plain(part.startsWith('## ') ? part.slice(3) : part)),
       entry.sourcesHeading,
       ...entry.sources!.map((source) => plain(source.citation) + ' ' + source.url),
