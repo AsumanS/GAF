@@ -17,7 +17,7 @@ export const hiddenWorksContent: ProjectPageContent = {
     {
       html: 'A strong discovery may come from an old bibliography, a library catalogue, a footnote, a family collection, a foreign-language edition, an academic reference, or simply from knowing a literary tradition that has received little attention in English. <em>What matters is the possibility that a work of genuine significance has remained outside the reach of the readers who might value it.</em>',
     },
-    'Selected discoveries can open the way to deeper research, translation, editorial recovery, and publication. Through that process, Golden Archive Foundation aims to make important works easier to encounter again—not by treating them as historical curiosities, but by returning them to active cultural circulation.',
+    "Hidden Works is a public humanities initiative that brings together literary research, cultural preservation, translation, and publishing. Selected discoveries provide the starting point for examining a work's historical context, literary significance, intellectual contributions, and place within its cultural tradition. Through research, editorial development, and English-language publication, the foundation aims to expand public access to historical knowledge and return significant works to active cultural circulation.",
     {
       html: '<strong>Works selected through the competition will be prepared for English-language publication and introduced to readers in the United States.</strong> Each resulting edition will recognize the participant who brought the work forward, crediting them <strong>in the book and on the cover</strong> as the person who helped bring that work to a new readership.',
     },
